@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raspberry Pi som hjemmeserver</title>
+<meta name="description" content="Oversikt over film, musikk, filer, bilder og kalender på en Raspberry Pi hjemme.">
+<style>
+:root{--bg:#f3f6f2;--ink:#17251d;--mute:#53645a;--line:#c5d0c7;--card:#fff;--acc:#a8174a;--board:#1d5b3d;--on:#f1f8f2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101813;--ink:#e6eee8;--mute:#a0b1a6;--line:#304238;--card:#18231c;--acc:#ff86ab;--board:#174a32;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,sans-serif}
+.w{max-width:62rem;margin:auto;padding:0 1.25rem}
+header{background:var(--board);color:var(--on);padding:4rem 0 3.5rem}
+h1{font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 1.25rem;max-width:13ch;text-wrap:balance}
+header p{max-width:36rem;font-size:1.2rem;margin:0}
+nav{border-bottom:1px solid var(--line)}
+nav .w{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+nav a{padding:.75rem 0;color:var(--ink)}
+a{color:var(--acc);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+section{padding:3.25rem 0 0}
+h2{font-size:1.75rem;line-height:1.2;letter-spacing:-.02em;margin:0 0 .75rem}
+p,li{max-width:42rem}
+table{width:100%;border-collapse:collapse;margin-top:1.25rem}
+th,td{text-align:left;vertical-align:top;padding:.75rem 1rem .75rem 0;border-bottom:1px solid var(--line)}
+thead th{color:var(--mute);font-size:.9rem}
+.flow{display:grid;grid-template-columns:1fr auto 1.2fr auto 1fr;gap:.9rem;align-items:center;margin:1.5rem 0}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.1rem}
+.flow .pi{background:var(--board);color:var(--on);border-color:transparent}
+.flow b{display:block}
+.flow span{color:var(--mute);font-size:.9rem;text-align:center}
+li{margin:.5rem 0}
+.note{border-top:3px solid var(--acc);background:var(--card);padding:1rem 1.25rem;max-width:42rem;margin-top:1.5rem}
+footer{margin-top:4rem;border-top:1px solid var(--line);padding:1.5rem 0 3rem;color:var(--mute)}
+@media(max-width:640px){header{padding:2.75rem 0}.flow{grid-template-columns:1fr}.flow span{text-align:left}
+thead{position:absolute;clip-path:inset(50%)}tr{display:block;padding:.75rem 0;border-bottom:1px solid var(--line)}th,td{display:block;border:0;padding:.1rem 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Raspberry Pi som hjemmeserver</h1><p>Film, musikk, filer, bilder og kalender på en liten maskin hjemme, uten at den er åpen mot internett.</p></div></header>
+<nav aria-label="Innhold"><div class="w"><a href="#oppsett">Oppsett</a><a href="#programmer">Programmer</a><a href="#utstyr">Utstyr</a><a href="#sikkerhet">Sikkerhet</a><a href="#kopi">Sikkerhetskopi</a><a href="#start">Kom i gang</a></div></nav>
+<main class="w">
+<section id="oppsett"><h2>Slik henger det sammen</h2>
+<p>Telefoner og TV når maskinen over hjemmenettet. Innholdet ligger på en SSD, og en harddisk kobles til bare når det tas kopi.</p>
+<div class="flow"><div><b>Telefon, PC og TV</b>På hjemmenettet</div><span>wifi eller kabel</span><div class="pi"><b>Raspberry Pi 5 med SSD</b>Kjører programmene og lagrer alt</div><span>én gang i måneden</span><div><b>HDD</b>Frakoblet ellers</div></div></section>
+<section id="programmer"><h2>Programmer</h2><p>Fire gratis programmer dekker behovene, og alle kan kjøres i Docker.</p>
+<table><thead><tr><th scope="col">Program</th><th scope="col">Brukes til</th><th scope="col">Verdt å vite</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://jellyfin.org">Jellyfin</a></th><td>Film, serier og musikk</td><td>Video bør ligge i et format TVen spiller direkte</td></tr>
+<tr><th scope="row"><a href="https://nextcloud.com">Nextcloud</a></th><td>Filer, kalender og årshjul</td><td>Årshjulet er en egen kalender med årlige hendelser</td></tr>
+<tr><th scope="row"><a href="https://docs.paperless-ngx.com">Paperless-ngx</a></th><td>Kvitteringer og dokumenter</td><td>Norsk tekstgjenkjenning må legges til</td></tr>
+<tr><th scope="row"><a href="https://immich.app">Immich</a></th><td>Bilder fra telefonen</td><td>Krever mest minne av de fire</td></tr></tbody></table></section>
+<section id="utstyr"><h2>Utstyr</h2>
+<table><thead><tr><th scope="col">Del</th><th scope="col">Anbefaling</th></tr></thead><tbody>
+<tr><th scope="row">Raspberry Pi 5</th><td>16 GB, eller 8 GB med ansiktsgjenkjenning og smartsøk slått av i Immich</td></tr>
+<tr><th scope="row">Strøm og kjøling</th><td>Original 27 W strømforsyning og aktiv kjøling</td></tr>
+<tr><th scope="row">SSD</th><td>2 TB som utgangspunkt, mer ved mye film</td></tr>
+<tr><th scope="row">HDD</th><td>4 TB med egen strømforsyning</td></tr>
+<tr><th scope="row">Nettverk</th><td>Kabel fra maskinen til ruteren</td></tr></tbody></table></section>
+<section id="sikkerhet"><h2>Sikkerhet</h2><ul>
+<li>Ingen portvideresending, UPnP av, og brannmur på for både IPv4 og IPv6.</li>
+<li>La maskinen hente oppdateringer, og installer dem jevnlig.</li>
+<li>Gi hver person egen bruker, og TVen bare lesetilgang.</li>
+<li>Bruk SSH med nøkkel i stedet for passord.</li>
+<li>Trengs tilgang utenfra, bruk VPN. Åpne aldri programmene direkte mot internett.</li></ul></section>
+<section id="kopi"><h2>Sikkerhetskopi</h2><p>Bruk <a href="https://restic.net">restic</a>, som krypterer kopien og kan beholde eldre versjoner. Månedlig rutine:</p><ol>
+<li>Koble til HDDen og stopp programmene.</li><li>Kopier hele datamappen, med databaser og oppsettfiler.</li><li>Start programmene, kjør kontrollen i restic og hent tilbake et par filer som test.</li><li>Koble fra HDDen og legg den bort.</li></ol>
+<p class="note">Oppbevar restic passordet et annet sted enn på maskinen. Uten det kan ikke kopien åpnes.</p></section>
+<section id="start"><h2>Kom i gang</h2><p>Sett opp ett program om gangen, og få sikkerhetskopien til å virke før noe viktig legges inn.</p><ol>
+<li>Installer Raspberry Pi OS 64 bit, koble til SSDen og sikre ruteren.</li><li>Installer Jellyfin og test noen videofiler på TVen.</li><li>Installer Nextcloud og lag kalenderne.</li><li>Ta første kopi, og test at filer kan hentes tilbake.</li><li>Installer Paperless-ngx og deretter Immich.</li><li>Ta ny kopi, og legg inn en månedlig påminnelse.</li></ol></section>
+</main>
+<footer><div class="w">Oversikt fra desember 2026.</div></footer>
+</body></html>
