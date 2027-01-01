@@ -3,73 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Raspberry Pi som hjemmeserver</title>
-<meta name="description" content="Oversikt over film, musikk, filer, bilder og kalender på en Raspberry Pi hjemme.">
+<title>Raspberry Pi prosjekter</title>
+<meta name="description" content="Oversikt over prosjektene som skal kjøre på en Raspberry Pi hjemme.">
 <style>
-:root{--bg:#f3f6f2;--ink:#17251d;--mute:#53645a;--line:#c5d0c7;--card:#fff;--acc:#a8174a;--board:#1d5b3d;--on:#f1f8f2;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#101813;--ink:#e6eee8;--mute:#a0b1a6;--line:#304238;--card:#18231c;--acc:#ff86ab;--board:#174a32;color-scheme:dark}}
+@font-face{font-family:Familjen;src:url(font/familjen-grotesk.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--bg:#f3f6f2;--ink:#17251d;--mute:#506157;--line:#c5d0c7;--acc:#a8174a;--board:#174d33;--sel:#f3f6f2;--selink:#17251d;--on:#eaf4ec;--pad:#d9b45b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#131c16;--ink:#e6eee8;--mute:#a0b1a6;--line:#304238;--acc:#ff8fb1;--board:#123c28;--sel:#131c16;--selink:#e6eee8;color-scheme:dark}}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,sans-serif}
-.w{max-width:62rem;margin:auto;padding:0 1.25rem}
-header{background:var(--board);color:var(--on);padding:4rem 0 3.5rem}
-h1{font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.04;letter-spacing:-.03em;margin:0 0 1.25rem;max-width:13ch;text-wrap:balance}
-header p{max-width:36rem;font-size:1.2rem;margin:0}
-nav{border-bottom:1px solid var(--line)}
-nav .w{display:flex;flex-wrap:wrap;gap:0 1.5rem}
-nav a{padding:.75rem 0;color:var(--ink)}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.55 Familjen,system-ui,sans-serif;display:grid;grid-template-columns:17.5rem minmax(0,1fr);min-height:100vh}
+.side{background:var(--board);color:var(--on)}
+.in{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:2rem 0 2rem 1.5rem}
+.brand{font-weight:700;font-size:1.35rem;line-height:1.15;margin:0 1.5rem 1.75rem 0}
+.side h2{font-size:1rem;font-weight:400;margin:1.5rem 0 .35rem;opacity:.8}
+.side ul{list-style:none;margin:0;padding:0}
+.side a{display:flex;align-items:center;gap:.8rem;min-height:2.9rem;padding:.35rem 1rem .35rem .8rem;color:inherit;text-decoration:none;border-radius:6px 0 0 6px;line-height:1.2}
+.side a::before{content:"";flex:none;width:.85rem;height:.85rem;border-radius:50%;border:3px solid var(--pad)}
+.side a:hover{text-decoration:underline;text-underline-offset:.25em}
+.side a[aria-current]{background:var(--sel);color:var(--selink);font-weight:600}
+.side a[aria-current]::before{background:var(--acc);border-color:var(--acc)}
+.bar{display:none}
+main{padding:3.5rem clamp(1.25rem,5vw,4.5rem) 4rem;max-width:68rem}
+section:focus{outline:0}
+.js section:not(.on){display:none}
+h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.025em;margin:0 0 .9rem;text-wrap:balance}
+.lead{font-size:1.3rem;line-height:1.4;max-width:34rem;margin:0 0 1.5rem}
+h2{font-size:1.4rem;line-height:1.2;margin:2.5rem 0 .75rem}
+p,li,dd{max-width:40rem}
 a{color:var(--acc);text-underline-offset:.2em}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-section{padding:3.25rem 0 0}
-h2{font-size:1.75rem;line-height:1.2;letter-spacing:-.02em;margin:0 0 .75rem}
-p,li{max-width:42rem}
-table{width:100%;border-collapse:collapse;margin-top:1.25rem}
-th,td{text-align:left;vertical-align:top;padding:.75rem 1rem .75rem 0;border-bottom:1px solid var(--line)}
-thead th{color:var(--mute);font-size:.9rem}
-.flow{display:grid;grid-template-columns:1fr auto 1.2fr auto 1fr;gap:.9rem;align-items:center;margin:1.5rem 0}
-.flow div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.1rem}
+.side a:focus-visible,.bar button:focus-visible{outline-color:var(--pad);outline-offset:-3px}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;margin:0}
+.status{display:inline-block;border:1.5px solid var(--mute);border-radius:4px;padding:0 .55rem;white-space:nowrap}
+.status[data-s="I gang"]{border-color:var(--acc);color:var(--acc)}
+.status[data-s="Ferdig"]{background:var(--board);border-color:var(--board);color:var(--on)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:0 3.5rem}
+ul,ol{padding-left:1.3rem}li{margin:.45rem 0}li::marker{color:var(--acc)}
+dl{margin:0}dl div{border-top:1px solid var(--line);padding:.7rem 0}dt{font-weight:600}dd{margin:0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:.8rem 1.25rem .8rem 0;border-bottom:1px solid var(--line)}td:last-child{padding-right:0}
+.flow{display:grid;grid-template-columns:1fr auto 1.25fr auto 1fr;gap:.9rem;align-items:center}
+.flow div{border:1.5px solid var(--line);border-radius:6px;padding:1rem}
 .flow .pi{background:var(--board);color:var(--on);border-color:transparent}
-.flow b{display:block}
-.flow span{color:var(--mute);font-size:.9rem;text-align:center}
-li{margin:.5rem 0}
-.note{border-top:3px solid var(--acc);background:var(--card);padding:1rem 1.25rem;max-width:42rem;margin-top:1.5rem}
-footer{margin-top:4rem;border-top:1px solid var(--line);padding:1.5rem 0 3rem;color:var(--mute)}
-@media(max-width:640px){header{padding:2.75rem 0}.flow{grid-template-columns:1fr}.flow span{text-align:left}
-thead{position:absolute;clip-path:inset(50%)}tr{display:block;padding:.75rem 0;border-bottom:1px solid var(--line)}th,td{display:block;border:0;padding:.1rem 0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.flow b{display:block}.flow span{color:var(--mute);font-size:1rem}
+.note{border-top:3px solid var(--acc);padding-top:.8rem;margin-top:1.75rem}
+@media(max-width:1000px){.two,.flow{grid-template-columns:1fr}}
+@media(max-width:760px){
+body{display:block}main{padding-top:2rem}
+.js .bar{display:flex;position:sticky;top:0;z-index:2;background:var(--board);color:var(--on);align-items:center;gap:1rem;padding:.4rem 1.25rem .4rem .6rem}
+.bar button{font:inherit;font-weight:600;color:inherit;background:none;border:1.5px solid var(--pad);border-radius:6px;min-height:2.75rem;padding:0 1rem}
+.js .side{position:fixed;inset:0 auto 0 0;width:min(18rem,84vw);z-index:4;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+.js.open .side{transform:none;visibility:visible}
+.shade{position:fixed;inset:0;background:#0009;z-index:3}
+table,tbody,tr,th,td{display:block}tr{border-bottom:1px solid var(--line);padding:.8rem 0}th,td{border:0;padding:.15rem 0}}
+@media(prefers-reduced-motion:reduce){.js .side{transition:none}}
 </style>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<header><div class="w"><h1>Raspberry Pi som hjemmeserver</h1><p>Film, musikk, filer, bilder og kalender på en liten maskin hjemme, uten at den er åpen mot internett.</p></div></header>
-<nav aria-label="Innhold"><div class="w"><a href="#oppsett">Oppsett</a><a href="#programmer">Programmer</a><a href="#utstyr">Utstyr</a><a href="#sikkerhet">Sikkerhet</a><a href="#kopi">Sikkerhetskopi</a><a href="#start">Kom i gang</a></div></nav>
-<main class="w">
-<section id="oppsett"><h2>Slik henger det sammen</h2>
-<p>Telefoner og TV når maskinen over hjemmenettet. Innholdet ligger på en SSD, og en harddisk kobles til bare når det tas kopi.</p>
-<div class="flow"><div><b>Telefon, PC og TV</b>På hjemmenettet</div><span>wifi eller kabel</span><div class="pi"><b>Raspberry Pi 5 med SSD</b>Kjører programmene og lagrer alt</div><span>én gang i måneden</span><div><b>HDD</b>Frakoblet ellers</div></div></section>
-<section id="programmer"><h2>Programmer</h2><p>Fire gratis programmer dekker behovene, og alle kan kjøres i Docker.</p>
-<table><thead><tr><th scope="col">Program</th><th scope="col">Brukes til</th><th scope="col">Verdt å vite</th></tr></thead><tbody>
-<tr><th scope="row"><a href="https://jellyfin.org">Jellyfin</a></th><td>Film, serier og musikk</td><td>Video bør ligge i et format TVen spiller direkte</td></tr>
-<tr><th scope="row"><a href="https://nextcloud.com">Nextcloud</a></th><td>Filer, kalender og årshjul</td><td>Årshjulet er en egen kalender med årlige hendelser</td></tr>
-<tr><th scope="row"><a href="https://docs.paperless-ngx.com">Paperless-ngx</a></th><td>Kvitteringer og dokumenter</td><td>Norsk tekstgjenkjenning må legges til</td></tr>
-<tr><th scope="row"><a href="https://immich.app">Immich</a></th><td>Bilder fra telefonen</td><td>Krever mest minne av de fire</td></tr></tbody></table></section>
-<section id="utstyr"><h2>Utstyr</h2>
-<table><thead><tr><th scope="col">Del</th><th scope="col">Anbefaling</th></tr></thead><tbody>
-<tr><th scope="row">Raspberry Pi 5</th><td>16 GB, eller 8 GB med ansiktsgjenkjenning og smartsøk slått av i Immich</td></tr>
-<tr><th scope="row">Strøm og kjøling</th><td>Original 27 W strømforsyning og aktiv kjøling</td></tr>
-<tr><th scope="row">SSD</th><td>2 TB som utgangspunkt, mer ved mye film</td></tr>
-<tr><th scope="row">HDD</th><td>4 TB med egen strømforsyning</td></tr>
-<tr><th scope="row">Nettverk</th><td>Kabel fra maskinen til ruteren</td></tr></tbody></table></section>
-<section id="sikkerhet"><h2>Sikkerhet</h2><ul>
-<li>Ingen portvideresending, UPnP av, og brannmur på for både IPv4 og IPv6.</li>
-<li>La maskinen hente oppdateringer, og installer dem jevnlig.</li>
-<li>Gi hver person egen bruker, og TVen bare lesetilgang.</li>
-<li>Bruk SSH med nøkkel i stedet for passord.</li>
-<li>Trengs tilgang utenfra, bruk VPN. Åpne aldri programmene direkte mot internett.</li></ul></section>
-<section id="kopi"><h2>Sikkerhetskopi</h2><p>Bruk <a href="https://restic.net">restic</a>, som krypterer kopien og kan beholde eldre versjoner. Månedlig rutine:</p><ol>
-<li>Koble til HDDen og stopp programmene.</li><li>Kopier hele datamappen, med databaser og oppsettfiler.</li><li>Start programmene, kjør kontrollen i restic og hent tilbake et par filer som test.</li><li>Koble fra HDDen og legg den bort.</li></ol>
-<p class="note">Oppbevar restic passordet et annet sted enn på maskinen. Uten det kan ikke kopien åpnes.</p></section>
-<section id="start"><h2>Kom i gang</h2><p>Sett opp ett program om gangen, og få sikkerhetskopien til å virke før noe viktig legges inn.</p><ol>
-<li>Installer Raspberry Pi OS 64 bit, koble til SSDen og sikre ruteren.</li><li>Installer Jellyfin og test noen videofiler på TVen.</li><li>Installer Nextcloud og lag kalenderne.</li><li>Ta første kopi, og test at filer kan hentes tilbake.</li><li>Installer Paperless-ngx og deretter Immich.</li><li>Ta ny kopi, og legg inn en månedlig påminnelse.</li></ol></section>
+<div class="bar"><button type="button" aria-expanded="false" aria-controls="meny">Meny</button><span id="her">Oversikt</span></div>
+<div class="shade" hidden></div>
+<nav class="side" id="meny" aria-label="Prosjekter"><div class="in"><p class="brand">Raspberry Pi prosjekter</p>
+<ul><li><a href="#oversikt">Oversikt</a></li></ul>
+<h2>Prosjekter</h2><ul><li><a href="#film">Film og musikk</a></li><li><a href="#filer">Filer og kalender</a></li><li><a href="#papirer">Kvitteringer og papirer</a></li><li><a href="#bilder">Bilder</a></li></ul>
+<h2>Felles for alle</h2><ul><li><a href="#utstyr">Utstyr</a></li><li><a href="#sikkerhet">Sikkerhet</a></li><li><a href="#kopi">Sikkerhetskopi</a></li></ul></div></nav>
+<main>
+<section id="oversikt" tabindex="-1"><h1>Hjemmeserveren, slik den skal bli</h1>
+<p class="lead">Maskinen er ikke satt opp ennå. Siden viser hva den skal gjøre når den er ferdig, med én fane for hvert prosjekt.</p>
+<h2>Prosjektene</h2><table><tbody><tr><th scope="row"><a href="#film">Film og musikk</a></th><td>Egen strømmetjeneste for filmene, seriene og musikken dere eier selv.</td><td><span class="status" data-for="film">Planlagt</span></td></tr><tr><th scope="row"><a href="#filer">Filer og kalender</a></th><td>Felles filer, familiekalender og årshjul på ett sted.</td><td><span class="status" data-for="filer">Planlagt</span></td></tr><tr><th scope="row"><a href="#papirer">Kvitteringer og papirer</a></th><td>Et søkbart arkiv for kvitteringer, garantier og brev.</td><td><span class="status" data-for="papirer">Planlagt</span></td></tr><tr><th scope="row"><a href="#bilder">Bilder</a></th><td>Familiens bilder hentet fra telefonene og lagret hjemme.</td><td><span class="status" data-for="bilder">Planlagt</span></td></tr></tbody></table>
+<h2>Slik henger det sammen</h2>
+<div class="flow"><div><b>Telefon, PC og TV</b>På hjemmenettet</div><span>wifi eller kabel</span><div class="pi"><b>Raspberry Pi 5 med SSD</b>Kjører programmene og lagrer alt</div><span>én gang i måneden</span><div><b>HDD</b>Frakoblet ellers</div></div>
+<h2>Rekkefølgen</h2><p>Sett opp ett prosjekt om gangen, og få sikkerhetskopien til å virke før noe viktig legges inn.</p>
+<ol><li>Installer Raspberry Pi OS 64 bit, koble til SSDen og sikre ruteren.</li><li>Sett opp <a href="#film">film og musikk</a>.</li><li>Sett opp <a href="#filer">filer og kalender</a>.</li><li>Ta første <a href="#kopi">sikkerhetskopi</a>, og test at filer kan hentes tilbake.</li><li>Sett opp <a href="#papirer">kvitteringer og papirer</a>, og deretter <a href="#bilder">bilder</a>.</li><li>Ta ny kopi, og legg inn en månedlig påminnelse.</li></ol></section>
+<!-- Endre data-status til "I gang" eller "Ferdig" når prosjektet kommer videre -->
+<section id="film" data-status="Planlagt" tabindex="-1"><h1>Film og musikk</h1><p class="lead">Egen strømmetjeneste for filmene, seriene og musikken dere eier selv.</p>
+<p class="meta"><span class="status">Planlagt</span><span>Program: <a href="https://jellyfin.org">Jellyfin</a></span></p>
+<div class="two"><div><h2>Dette skal det kunne</h2><ul class="can"><li>Se film og serier på TV, nettbrett og telefon</li><li>Høre på musikksamlingen fra telefonen</li><li>Fortsette der du slapp, også på en annen skjerm</li><li>Egen bruker til hver person</li></ul></div>
+<div><h2>Verdt å vite</h2><dl><div><dt>Lagring</dt><dd>Tar mest plass av alle prosjektene. Sett av det meste av SSDen hit.</dd></div><div><dt>Videoformat</dt><dd>Video bør ligge i et format TVen spiller direkte.</dd></div><div><dt>Tilgang</dt><dd>TVen får bare lesetilgang til filene.</dd></div></dl></div></div>
+<h2>Slik settes det opp</h2><ol><li>Installer Jellyfin i Docker</li><li>Legg inn noen få filmer og test dem på TVen</li><li>Lag en bruker til hver person</li><li>Flytt over resten av samlingen</li></ol></section>
+<!-- Endre data-status til "I gang" eller "Ferdig" når prosjektet kommer videre -->
+<section id="filer" data-status="Planlagt" tabindex="-1"><h1>Filer og kalender</h1><p class="lead">Felles filer, familiekalender og årshjul på ett sted.</p>
+<p class="meta"><span class="status">Planlagt</span><span>Program: <a href="https://nextcloud.com">Nextcloud</a></span></p>
+<div class="two"><div><h2>Dette skal det kunne</h2><ul class="can"><li>Nå de samme filene fra telefon og PC</li><li>Dele mapper med hverandre</li><li>Felles kalender på alle telefonene</li><li>Årshjul med hendelser som kommer igjen hvert år</li></ul></div>
+<div><h2>Verdt å vite</h2><dl><div><dt>Årshjulet</dt><dd>En egen kalender med årlige hendelser.</dd></div><div><dt>Tilgang</dt><dd>Hver person har egen bruker og egne filer.</dd></div></dl></div></div>
+<h2>Slik settes det opp</h2><ol><li>Installer Nextcloud i Docker</li><li>Lag brukere og en delt mappe</li><li>Lag familiekalenderen og årshjulet</li><li>Koble kalenderne til telefonene</li></ol></section>
+<!-- Endre data-status til "I gang" eller "Ferdig" når prosjektet kommer videre -->
+<section id="papirer" data-status="Planlagt" tabindex="-1"><h1>Kvitteringer og papirer</h1><p class="lead">Et søkbart arkiv for kvitteringer, garantier og brev.</p>
+<p class="meta"><span class="status">Planlagt</span><span>Program: <a href="https://docs.paperless-ngx.com">Paperless-ngx</a></span></p>
+<div class="two"><div><h2>Dette skal det kunne</h2><ul class="can"><li>Ta bilde av en kvittering og få den arkivert</li><li>Søke i teksten i alle dokumentene</li><li>Sortere etter avsender, type og dato</li><li>Finne igjen garantien når noe ryker</li></ul></div>
+<div><h2>Verdt å vite</h2><dl><div><dt>Språk</dt><dd>Norsk tekstgjenkjenning må legges til.</dd></div><div><dt>Før du starter</dt><dd>Sikkerhetskopien bør virke før viktige papirer legges inn.</dd></div></dl></div></div>
+<h2>Slik settes det opp</h2><ol><li>Installer Paperless-ngx i Docker</li><li>Legg til norsk tekstgjenkjenning</li><li>Test med ti kvitteringer</li><li>Bestem faste merkelapper</li></ol></section>
+<!-- Endre data-status til "I gang" eller "Ferdig" når prosjektet kommer videre -->
+<section id="bilder" data-status="Planlagt" tabindex="-1"><h1>Bilder</h1><p class="lead">Familiens bilder hentet fra telefonene og lagret hjemme.</p>
+<p class="meta"><span class="status">Planlagt</span><span>Program: <a href="https://immich.app">Immich</a></span></p>
+<div class="two"><div><h2>Dette skal det kunne</h2><ul class="can"><li>Laste opp nye bilder fra telefonen automatisk</li><li>Bla i alle bildene etter dato</li><li>Lage og dele album</li><li>Søke etter personer og motiver</li></ul></div>
+<div><h2>Verdt å vite</h2><dl><div><dt>Minne</dt><dd>Krever mest minne av de fire programmene.</dd></div><div><dt>Med 8 GB</dt><dd>Slå av ansiktsgjenkjenning og smartsøk. Da faller søk etter personer og motiver bort.</dd></div><div><dt>Før du starter</dt><dd>Behold bildene der de er i dag til kopien er testet.</dd></div></dl></div></div>
+<h2>Slik settes det opp</h2><ol><li>Installer Immich i Docker</li><li>Koble til én telefon og test opplastingen</li><li>Koble til resten av telefonene</li><li>Ta ny sikkerhetskopi</li></ol></section>
+<section id="utstyr" tabindex="-1"><h1>Utstyr</h1><p class="lead">Alle prosjektene deler den samme maskinen.</p>
+<dl><div><dt>Raspberry Pi 5</dt><dd>16 GB, eller 8 GB med ansiktsgjenkjenning og smartsøk slått av i Immich</dd></div><div><dt>Strøm og kjøling</dt><dd>Original 27 W strømforsyning og aktiv kjøling</dd></div><div><dt>SSD</dt><dd>2 TB som utgangspunkt, mer ved mye film</dd></div><div><dt>HDD</dt><dd>4 TB med egen strømforsyning</dd></div><div><dt>Nettverk</dt><dd>Kabel fra maskinen til ruteren</dd></div></dl></section>
+<section id="sikkerhet" tabindex="-1"><h1>Sikkerhet</h1><p class="lead">Maskinen skal bare kunne nås fra hjemmenettet.</p><ul>
+<li>Ingen portvideresending, UPnP av, og brannmur på for både IPv4 og IPv6.</li><li>La maskinen hente oppdateringer, og installer dem jevnlig.</li><li>Gi hver person egen bruker, og TVen bare lesetilgang.</li><li>Bruk SSH med nøkkel i stedet for passord.</li><li>Trengs tilgang utenfra, bruk VPN. Åpne aldri programmene direkte mot internett.</li></ul></section>
+<section id="kopi" tabindex="-1"><h1>Sikkerhetskopi</h1><p class="lead">Én kopi i måneden til en harddisk som ellers ligger frakoblet.</p>
+<p>Bruk <a href="https://restic.net">restic</a>, som krypterer kopien og kan beholde eldre versjoner.</p>
+<h2>Månedlig rutine</h2><ol><li>Koble til HDDen og stopp programmene.</li><li>Kopier hele datamappen, med databaser og oppsettfiler.</li><li>Start programmene, kjør kontrollen i restic og hent tilbake et par filer som test.</li><li>Koble fra HDDen og legg den bort.</li></ol>
+<p class="note">Oppbevar passordet til restic et annet sted enn på maskinen. Uten det kan ikke kopien åpnes.</p></section>
 </main>
-<footer><div class="w">Oversikt fra desember 2026.</div></footer>
+<script>
+const root=document.documentElement,secs=[...document.querySelectorAll("section")],links=[...document.querySelectorAll(".side a")],
+btn=document.querySelector(".bar button"),shade=document.querySelector(".shade"),side=document.querySelector(".side");
+document.querySelectorAll(".status").forEach(e=>{const s=(e.dataset.for?document.getElementById(e.dataset.for):e.closest("section")).dataset.status;e.textContent=e.dataset.s=s});
+function menu(o){root.classList.toggle("open",o);btn.setAttribute("aria-expanded",o);shade.hidden=!o;if(o)side.querySelector("[aria-current]").focus()}
+function show(first){const id=location.hash.slice(1),s=secs.find(x=>x.id===id)||secs[0];
+secs.forEach(x=>x.classList.toggle("on",x===s));
+links.forEach(a=>a.hash==="#"+s.id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+const n=links.find(a=>a.hash==="#"+s.id).textContent;document.getElementById("her").textContent=n;document.title=n+" | Raspberry Pi prosjekter";
+menu(false);if(!first)s.focus({preventScroll:true});scrollTo(0,0)}
+addEventListener("hashchange",()=>show());btn.onclick=()=>menu(true);shade.onclick=()=>{menu(false);btn.focus()};
+links.forEach(a=>a.addEventListener("click",()=>menu(false)));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&root.classList.contains("open")){menu(false);btn.focus()}});
+show(true);addEventListener("load",()=>scrollTo(0,0));
+</script>
 </body></html>
